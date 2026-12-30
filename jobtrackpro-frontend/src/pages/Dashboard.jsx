@@ -44,7 +44,12 @@ function Dashboard() {
   };
 
   const handleDeleteReminder = async (id) => {
-    await deleteReminder(id).catch(console.log);
+    try {
+      await deleteReminder(id);
+    } catch (err) {
+      window.alert(err.response?.data?.message ?? "Could not delete this reminder.");
+      return; // keep it on screen: it was not deleted
+    }
     setReminders(prev => prev.filter(r => r.reminderId !== id));
   };
 

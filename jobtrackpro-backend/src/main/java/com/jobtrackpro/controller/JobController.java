@@ -43,18 +43,7 @@ public class JobController {
     @PostMapping
     public JobResponseDTO createJob( @Valid @RequestBody JobRequestDTO request) {
         Long userId = authHelper.getCurrentUser().getId();
-        Job job = new Job();
-
-        job.setRole(request.getRole());
-        job.setCompany(request.getCompany());
-        job.setLocation(request.getLocation());
-        job.setStatus(request.getStatus());
-        job.setAppliedAt(request.getAppliedAt());
-        job.setJdLink(request.getJdLink());
-        job.setNotes(request.getNotes());
-        job.setResumeVersion(request.getResumeVersion());
-
-        Job savedJob = jobService.createJob(job, userId);
+        Job savedJob = jobService.createJob(toJob(request), userId);
 
         JobResponseDTO response = new JobResponseDTO();
 
@@ -69,9 +58,9 @@ public class JobController {
     }
 
     @PutMapping("/{jobId}")
-    public Job editJob(@PathVariable Long jobId, @RequestBody Job job) {
+    public Job editJob(@PathVariable Long jobId, @Valid @RequestBody JobRequestDTO request) {
         Long userId = authHelper.getCurrentUser().getId();
-        return jobService.updateJob(jobId, job, userId);
+        return jobService.updateJob(jobId, toJob(request), userId);
     }
 
     @DeleteMapping("/{jobId}")
@@ -105,7 +94,17 @@ public class JobController {
         stats.put("Rejected", jobs.stream().filter(j -> "Rejected".equals(j.getStatus())).count());
         return stats;
     }
-    
-    
-    
+
+    private static Job toJob(JobRequestDTO request) {
+        Job job = new Job();
+        job.setRole(request.getRole());
+        job.setCompany(request.getCompany());
+        job.setLocation(request.getLocation());
+        job.setStatus(request.getStatus());
+        job.setAppliedAt(request.getAppliedAt());
+        job.setJdLink(request.getJdLink());
+        job.setNotes(request.getNotes());
+        job.setResumeVersion(request.getResumeVersion());
+        return job;
+    }
 }

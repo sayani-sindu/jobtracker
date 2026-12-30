@@ -5,12 +5,9 @@ import { notifyAddon } from "../addons";
 
 const inputCls = "w-full px-4 py-3 rounded-xl border border-border bg-primary text-text placeholder-muted text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition";
 
-const Field = ({ label, type, placeholder, value, onChange, onKeyDown, extra }) => (
+const Field = ({ label, type, placeholder, value, onChange, onKeyDown }) => (
   <div>
-    <div className="flex justify-between items-center mb-1.5">
-      <label className="text-xs font-semibold text-text uppercase tracking-wide">{label}</label>
-      {extra}
-    </div>
+    <label className="text-xs font-semibold text-text uppercase tracking-wide mb-1.5 block">{label}</label>
     <input type={type} placeholder={placeholder} value={value} onChange={onChange} onKeyDown={onKeyDown} className={inputCls} />
   </div>
 );
@@ -88,8 +85,7 @@ function Login() {
               <Field label="Email" type="email" placeholder="you@example.com" value={email}
                 onChange={e => setEmail(e.target.value)} onKeyDown={onEnter} />
               <Field label="Password" type="password" placeholder="••••••••" value={password}
-                onChange={e => setPassword(e.target.value)} onKeyDown={onEnter}
-                extra={<button className="text-xs text-accent hover:text-accentDark transition-colors">Forgot password?</button>} />
+                onChange={e => setPassword(e.target.value)} onKeyDown={onEnter} />
             </div>
 
             <button onClick={handleLogin} disabled={loading}

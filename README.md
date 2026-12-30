@@ -107,7 +107,7 @@ All endpoints except `/auth/**` need the `Authorization: Bearer <token>` header.
 | POST | `/auth/login` | Log in and return a token |
 | GET | `/jobs` | List your applications, newest applied date first |
 | POST | `/jobs` | Add an application (`company` and `role` are required) |
-| PUT | `/jobs/{jobId}` | Update an application |
+| PUT | `/jobs/{jobId}` | Update an application (`company` and `role` are required) |
 | DELETE | `/jobs/{jobId}` | Delete an application and its interview rounds |
 | GET | `/jobs/status?status=Interview` | List your applications with one status |
 | GET | `/jobs/stats` | Count your applications by status |
@@ -144,3 +144,6 @@ cd jobtrackpro-backend
 
 The tests use an in-memory database, so they need no setup. They create two users and check
 over HTTP that user B cannot read, change or delete user A's data.
+
+GitHub Actions runs these tests, plus the frontend lint and build, on every pull request
+and every push to `main`.

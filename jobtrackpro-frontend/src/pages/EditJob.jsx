@@ -16,6 +16,7 @@ function EditJob() {
   const navigate = useNavigate();
   const [job, setJob] = useState({ role: "", company: "", location: "", status: "Applied", appliedAt: "", jdLink: "", notes: "", resumeVersion: "" });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
   getJobs()
@@ -33,13 +34,14 @@ function EditJob() {
       }
     })
     .catch(console.log);
-}, []);
+}, [id]);
 
   const handleChange = (e) => setJob({ ...job, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError("");
     try {
       const cleanedJob = {
         ...job,
@@ -51,7 +53,9 @@ function EditJob() {
       await updateJob(id, cleanedJob);
       navigate("/jobs", { state: { refresh: true } });
     } catch (err) {
-      console.log("Error updating job", err);
+      const data = err.response?.data;
+      // Validation errors come back as one message per field
+      setError(data ? data.message ?? Object.values(data).join(" · ") : "Failed to save changes. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -117,6 +121,10 @@ function EditJob() {
           <Field label="Notes">
             <textarea name="notes" value={job.notes || ""} placeholder="Any notes about this role..." onChange={handleChange} rows={3} className={`${inputCls} resize-none`} />
           </Field>
+
+          {error && (
+            <div className="px-4 py-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm">{error}</div>
+          )}
 
           <div className="flex gap-3 pt-2">
             <button type="submit" disabled={loading}
