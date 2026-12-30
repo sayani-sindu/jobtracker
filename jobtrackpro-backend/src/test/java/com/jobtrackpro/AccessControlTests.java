@@ -190,6 +190,21 @@ class AccessControlTests {
     }
 
     @Test
+    void editingWithBlankFieldsGives400AndChangesNothing() throws Exception {
+        as(tokenA, put("/jobs/" + jobA), "{\"company\":\" \",\"role\":\"\"}").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.company").exists()).andExpect(jsonPath("$.role").exists());
+        assertEquals("Acme", jobs.findById(jobA).orElseThrow().getCompany());
+    }
+
+    @Test
+    void editAcceptsTheFullJobTheFrontendSendsBack() throws Exception {
+        as(tokenA, put("/jobs/" + jobA), "{\"id\":" + jobA + ",\"company\":\"Acme\",\"role\":\"Lead\","
+                + "\"interviewRounds\":[{\"roundId\":" + roundA + ",\"title\":\"Technical\"}]}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("Lead"));
+        assertTrue(rounds.existsById(roundA));
+    }
+
+    @Test
     void badInputGives400AndDuplicateEmailGives409() throws Exception {
         as(tokenA, post("/jobs"), "{\"role\":\"\"}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.company").exists());
