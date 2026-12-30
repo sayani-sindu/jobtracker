@@ -10,5 +10,5 @@ public interface ReminderService {
 
     List<Reminder> getReminderByUser(Long userId);
 
-    void deleteReminder(Long reminderId);
+    void deleteReminder(Long reminderId, Long userId);
 }

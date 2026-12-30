@@ -1,5 +1,7 @@
 package com.jobtrackpro.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
@@ -22,6 +24,7 @@ public class Reminder {
 
     @ManyToOne
     @JoinColumn(name = "user_id") //foreign key
+    @JsonIgnore // the user object carries the email and password hash
     private User user;
 }
 

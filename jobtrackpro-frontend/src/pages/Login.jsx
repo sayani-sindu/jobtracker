@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login } from "../services/authService";
+import { notifyAddon } from "../addons";
 
 const inputCls = "w-full px-4 py-3 rounded-xl border border-border bg-primary text-text placeholder-muted text-sm focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition";
 
@@ -36,9 +37,9 @@ function Login() {
     try {
       const { data } = await login({ email, password });
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify({
-        id: data.id, name: data.name, email: data.email, role: data.role
-      }));
+      const user = { id: data.id, name: data.name, email: data.email, role: data.role };
+      localStorage.setItem("user", JSON.stringify(user));
+      notifyAddon("onLogin", user);
       navigate("/dashboard");
     } catch (err) {
       setError(parseError(err)); // ✅ shows backend message e.g. "No account found with this email"

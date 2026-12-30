@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createJob } from "../services/jobService";
+import { notifyAddon } from "../addons";
 
 const inputCls = "w-full px-4 py-2.5 rounded-xl border border-border bg-primary text-text text-sm placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition";
 
@@ -18,8 +19,6 @@ function CreateJob() {
   const storedUser = JSON.parse(localStorage.getItem("user"));
   const userId = storedUser?.id;
 
-  console.log("Stored user:", storedUser);   // ← check this in browser console
-  console.log("userId:", userId);            // ← should NOT be undefined
 
   const [job, setJob] = useState({
     company: "", role: "", location: "", status: "Applied",
@@ -27,6 +26,8 @@ function CreateJob() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => { notifyAddon("onCreateJobOpen"); }, []);
 
   const handleChange = (e) => setJob({ ...job, [e.target.name]: e.target.value });
 
@@ -40,6 +41,7 @@ function CreateJob() {
     setError("");
     try {
       await createJob(job);
+      notifyAddon("onJobCreated", job);
       navigate("/jobs");
     } catch (err) {
       console.log("Error creating job", err);

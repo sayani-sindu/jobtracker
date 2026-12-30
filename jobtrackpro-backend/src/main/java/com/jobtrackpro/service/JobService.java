@@ -6,6 +6,9 @@ import com.jobtrackpro.model.Job;
 
 public interface JobService {
 
+    /** Returns the job, or throws 404 if it does not exist and 403 if it is not this user's. */
+    Job getOwnedJob(Long jobId, Long userId);
+
     Job createJob(Job job, Long userId);
 
     Job updateJob(Long jobId, Job updatedJob, Long userId);

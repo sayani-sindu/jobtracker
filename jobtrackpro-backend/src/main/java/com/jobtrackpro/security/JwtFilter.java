@@ -26,7 +26,6 @@ protected void doFilterInternal(HttpServletRequest request,
                                 throws ServletException, IOException {
 
     String path = request.getServletPath();
-    System.out.println(">>> PATH: " + path);  // ✅ add this
 
     if (path.startsWith("/auth")) {
         filterChain.doFilter(request, response);
@@ -34,23 +33,20 @@ protected void doFilterInternal(HttpServletRequest request,
     }
 
     String header = request.getHeader("Authorization");
-    System.out.println(">>> AUTH HEADER: " + header);  // ✅ add this
 
     if (header != null && header.startsWith("Bearer ")) {
         String token = header.substring(7);
         try {
             String username = jwtUtil.extractUsername(token);
-            System.out.println(">>> USERNAME: " + username);  // ✅ add this
 
             if (username != null &&
                 SecurityContextHolder.getContext().getAuthentication() == null) {
                 UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(username, null, null);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                System.out.println(">>> AUTH SET for: " + username);  // ✅ add this
             }
         } catch (Exception e) {
-            System.out.println(">>> JWT ERROR: " + e.getMessage());  // ✅ add this
+            // Bad or expired token: stay anonymous, SecurityConfig then answers 401
         }
     }
 

@@ -15,6 +15,7 @@ public class RegisterRequestDTO {
     @NotBlank(message = "Email can not be empty")
      private String email;
 
+    @NotBlank(message = "Password can not be empty")
     @Size(min = 6, message = "Minimum 6 characters is required")
     private String password;
 }

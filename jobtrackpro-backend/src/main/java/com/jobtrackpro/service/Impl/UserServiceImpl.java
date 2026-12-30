@@ -7,6 +7,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
+import com.jobtrackpro.exception.ConflictException;
+import com.jobtrackpro.exception.UnauthorizedException;
 import com.jobtrackpro.model.User;
 import com.jobtrackpro.repository.UserRepository;
 import com.jobtrackpro.service.UserService;
@@ -27,7 +29,7 @@ public class UserServiceImpl implements UserService{
         Optional<User> existingUser = findByEMail(user.getEmail());
 
         if(existingUser.isPresent()){
-            throw new RuntimeException("User already exists!!");
+            throw new ConflictException("An account with this email already exists");
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
@@ -38,10 +40,10 @@ public class UserServiceImpl implements UserService{
     @Override
     public User loginUser(String email, String password) {
 
-        User user = findByEMail(email).orElseThrow(() -> new RuntimeException("User not found!!"));
+        User user = findByEMail(email).orElseThrow(() -> new UnauthorizedException("Incorrect email or password"));
 
         if(!passwordEncoder.matches(password, user.getPassword())){
-            throw new RuntimeException("Incorrect Password");
+            throw new UnauthorizedException("Incorrect email or password");
         }
 
         return user;
