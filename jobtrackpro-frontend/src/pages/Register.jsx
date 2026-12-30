@@ -41,7 +41,7 @@ function Register() {
   const handleSubmit = async () => {
     setError(""); setLoading(true);
     try {
-      await register(form);
+      const res = await register(form);
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify({
         id: res.data.id,

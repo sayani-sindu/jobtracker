@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getJobStats } from "../services/jobService";
 import { getReminders, createReminder, deleteReminder } from "../services/reminderService";
+import { notifyAddon, DashboardTop, DashboardBottom } from "../addons";
 
 const COLORS = {
   Applied:   { bg: "bg-blue-50",   text: "text-blue-600",   dot: "bg-blue-500"   },
@@ -17,11 +18,14 @@ function Dashboard() {
   const user = JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
 
-  const [stats, setStats]           = useState({ Applied: 0, Interview: 0, Offer: 0, Rejected: 0 });
-  const [reminders, setReminders]   = useState([]);
-  const [showForm, setShowForm]     = useState(false);
+  const [stats, setStats]             = useState({ Applied: 0, Interview: 0, Offer: 0, Rejected: 0 });
+  const [reminders, setReminders]     = useState([]);
+  const [showForm, setShowForm]       = useState(false);
   const [newReminder, setNewReminder] = useState(EMPTY_REMINDER);
 
+  useEffect(() => { notifyAddon("onDashboardOpen", navigate); }, [navigate]);
+
+  // Load stats and reminders
   useEffect(() => {
     getJobStats().then(r => setStats(r.data)).catch(console.log);
     getReminders().then(r => setReminders(Array.isArray(r.data) ? r.data : [])).catch(console.log);
@@ -44,7 +48,7 @@ function Dashboard() {
     setReminders(prev => prev.filter(r => r.reminderId !== id));
   };
 
-  // ✅ Logout — clears storage and redirects to login
+  // Logout: clears storage and redirects to home
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -60,11 +64,12 @@ function Dashboard() {
       <nav className="bg-white border-b border-border px-6 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
           <span className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white text-sm font-bold">J</span>
-          <span className="text-lg font-bold text-text">JobTrack <span className="text-accent">Pro</span></span>
+          <span id="jobtrack-heading" className="text-lg font-bold text-text">JobTrack <span className="text-accent">Pro</span></span>
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted">Welcome, <span className="font-semibold text-text">{user?.name}</span></span>
           <button
+            id="logout-symbol"
             onClick={handleLogout}
             className="text-xs px-3 py-1.5 border border-border text-muted rounded-lg hover:bg-red-50 hover:text-red-500 hover:border-red-100 transition-colors"
           >
@@ -76,11 +81,13 @@ function Dashboard() {
       <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
         <div>
           <h1 className="text-2xl font-bold text-text">Dashboard</h1>
-          <p className="text-sm text-muted mt-1">Here's a summary of your job applications.</p>
+          <p id="summary-dashboard" className="text-sm text-muted mt-1">Here's a summary of your job applications.</p>
         </div>
 
+        <DashboardTop />
+
         {/* Stat Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stat2">
           {data.map(({ name, value }) => {
             const c = COLORS[name];
             return (
@@ -99,7 +106,7 @@ function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-6">
 
           {/* Progress Bars */}
-          <div className="bg-white border border-border rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-border rounded-2xl p-6 space-y-4" id="bar1">
             <h2 className="text-base font-semibold text-text">Application breakdown</h2>
             {data.map(({ name, value }) => {
               const c = COLORS[name];
@@ -125,7 +132,7 @@ function Dashboard() {
           {/* Reminders */}
           <div className="bg-white border border-border rounded-2xl p-6 flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <h2 className="text-base font-semibold text-text">Reminders</h2>
+              <h2 id="reminders" className="text-base font-semibold text-text">Reminders</h2>
               <button onClick={() => setShowForm(!showForm)}
                 className="text-xs px-3 py-1.5 bg-accent text-white rounded-lg hover:bg-accentDark transition-colors">
                 {showForm ? "Cancel" : "+ Add"}
@@ -134,7 +141,7 @@ function Dashboard() {
 
             {showForm && (
               <div className="bg-primary border border-border rounded-xl p-4 space-y-2">
-                <input placeholder="Reminder message" value={newReminder.message}
+                <input id="reminder-mesage" placeholder="Reminder message" value={newReminder.message}
                   onChange={e => setNewReminder({ ...newReminder, message: e.target.value })} className={inputCls} />
                 <input type="date" value={newReminder.dueDate}
                   onChange={e => setNewReminder({ ...newReminder, dueDate: e.target.value })} className={inputCls} />
@@ -150,7 +157,7 @@ function Dashboard() {
 
             <div className="flex-1 space-y-2 overflow-y-auto max-h-64">
               {reminders.length === 0 ? (
-                <p className="text-xs text-muted italic text-center py-6">No reminders yet.</p>
+                <p id="no-reminders" className="text-xs text-muted italic text-center py-6">No reminders yet.</p>
               ) : (
                 reminders.map((r) => {
                   const overdue = isOverdue(r.dueDate) && r.status !== "Done";
@@ -172,7 +179,10 @@ function Dashboard() {
           </div>
         </div>
 
+        <DashboardBottom />
+
         <button onClick={() => navigate("/jobs")}
+          id="manage-applications"
           className="w-full py-3 bg-accent text-white font-semibold rounded-xl hover:bg-accentDark transition-all shadow-md hover:-translate-y-0.5 text-sm">
           Manage Applications →
         </button>

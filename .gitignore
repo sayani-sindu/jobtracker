@@ -7,3 +7,12 @@
 
 # Env (global safety)
 .env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Personal notes for Claude
+CLAUDE.md
+PROGRESS.md

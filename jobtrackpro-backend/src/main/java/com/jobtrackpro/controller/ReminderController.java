@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 
 
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "http://10.0.2.2:5173"
+})
 @RestController
 @RequestMapping("/reminders")
 public class ReminderController {
@@ -45,7 +48,8 @@ public class ReminderController {
 
     @DeleteMapping("/{reminderId}")
     public void deleteReminder(@PathVariable Long reminderId) {
-        reminderService.deleteReminder(reminderId);
+        Long userId = authHelper.getCurrentUser().getId();
+        reminderService.deleteReminder(reminderId, userId);
     }
 }
 

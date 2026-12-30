@@ -14,7 +14,6 @@ const Field = ({ label, children }) => (
 function EditJob() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const userId = JSON.parse(localStorage.getItem("user"))?.id;
   const [job, setJob] = useState({ role: "", company: "", location: "", status: "Applied", appliedAt: "", jdLink: "", notes: "", resumeVersion: "" });
   const [loading, setLoading] = useState(false);
 

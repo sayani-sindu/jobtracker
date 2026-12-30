@@ -1,9 +1,11 @@
 package com.jobtrackpro.security;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
@@ -14,9 +16,16 @@ import java.security.Key;
 
 @Component
 public class JwtUtil {
-    private String secret_key = "jobtrackpro-super-secure-secret-key-2026";
-    private long expiration = 1000 * 60 * 60 * 24;
-    private Key key = Keys.hmacShaKeyFor(secret_key.getBytes());
+    private final Key key;
+    private final long expiration;
+
+    // Values come from the environment (see .env.example). The app refuses to start
+    // if JWT_SECRET is missing or shorter than 32 bytes.
+    public JwtUtil(@Value("${jwt.secret}") String secret,
+                   @Value("${jwt.expiration}") long expiration) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expiration = expiration;
+    }
 
     //Generate Token
     public String generateToken(String username){

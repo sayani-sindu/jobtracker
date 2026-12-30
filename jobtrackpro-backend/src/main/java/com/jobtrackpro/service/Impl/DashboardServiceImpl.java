@@ -19,12 +19,12 @@ public class DashboardServiceImpl implements DashboardService{
 
     @Override
     public long getInterviewCount(long userId) {
-        return jobRepository.countByUserIdAndStatus(userId, "INTERVIEW");
+        return jobRepository.countByUserIdAndStatus(userId, "Interview");
     }
 
     @Override
     public long getOfferCount(long userId) {
-       return jobRepository.countByUserIdAndStatus(userId, "OFFER");
+       return jobRepository.countByUserIdAndStatus(userId, "Offer");
     }
 
     @Override
@@ -32,7 +32,7 @@ public class DashboardServiceImpl implements DashboardService{
 
         int total = jobRepository.countByUserId(userId);
 
-        int offers = jobRepository.countByUserIdAndStatus(userId, "OFFER");
+        int offers = jobRepository.countByUserIdAndStatus(userId, "Offer");
 
         if(total == 0) return 0;
 

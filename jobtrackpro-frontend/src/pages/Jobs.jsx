@@ -48,7 +48,12 @@ function Jobs() {
   const handleDelete = async (e, jobId) => {
     e.stopPropagation();
     if (!window.confirm("Delete this application?")) return;
-    await deleteJob(jobId).catch(console.log);
+    try {
+      await deleteJob(jobId);
+    } catch (err) {
+      window.alert(err.response?.data?.message ?? "Could not delete this application.");
+      return; // keep it on screen: it was not deleted
+    }
     setJobs(prev => prev.filter(j => j.id !== jobId));
     if (expandedId === jobId) setExpandedId(null);
   };
@@ -66,7 +71,12 @@ function Jobs() {
   };
 
   const handleDeleteRound = async (jobId, roundId) => {
-    await deleteRound(roundId).catch(console.log);
+    try {
+      await deleteRound(roundId);
+    } catch (err) {
+      window.alert(err.response?.data?.message ?? "Could not delete this round.");
+      return;
+    }
     setJobs(prev => prev.map(j => j.id === jobId
       ? { ...j, interviewRounds: j.interviewRounds.filter(r => r.roundId !== roundId) }
       : j

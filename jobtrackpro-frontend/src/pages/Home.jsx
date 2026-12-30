@@ -40,28 +40,28 @@ function Home() {
           <div className="flex items-center gap-1">
             <button
                 onClick={() => scrollToSection("about")}
-                className="px-4 py-2 text-sm font-medium text-muted hover:text-accent hover:bg-accent/10 rounded-md transition-all duration-200"
+                className="hidden sm:block px-4 py-2 text-sm font-medium text-muted hover:text-accent hover:bg-accent/10 rounded-md transition-all duration-200"
                 >
                 About
             </button>
 
             <button
                 onClick={() => scrollToSection("contact")}
-                className="px-4 py-2 text-sm font-medium text-muted hover:text-accent hover:bg-accent/10 rounded-md transition-all duration-200"
+                className="hidden sm:block px-4 py-2 text-sm font-medium text-muted hover:text-accent hover:bg-accent/10 rounded-md transition-all duration-200"
                 >
                 Contact
             </button>
 
             <button
               onClick={() => navigate("/login")}
-              className="ml-2 px-4 py-2 text-sm font-medium text-ink border border-border rounded-lg hover:bg-primary transition-colors"
+              className="ml-2 px-3 sm:px-4 py-2 whitespace-nowrap text-sm font-medium text-ink border border-border rounded-lg hover:bg-primary transition-colors"
             >
               Sign In
             </button>
 
             <button
               onClick={() => navigate("/register")}
-              className="ml-2 px-4 py-2 text-sm font-medium text-white bg-accent rounded-lg hover:bg-accentDark transition-colors shadow-sm"
+              className="ml-2 px-3 sm:px-4 py-2 whitespace-nowrap text-sm font-medium text-white bg-accent rounded-lg hover:bg-accentDark transition-colors shadow-sm"
             >
               Sign Up
             </button>
@@ -90,14 +90,14 @@ function Home() {
           <div className="flex gap-3 mt-2">
             <button
               onClick={() => navigate("/register")}
-              className="px-7 py-3 bg-white text-black text-sm font-semibold rounded-xl hover:bg-secondary hover:text-white transition-all shadow-md"
+              className="px-7 py-3 bg-white text-black text-sm font-semibold rounded-xl hover:bg-primary transition-all shadow-md"
             >
               Get Started Free →
             </button>
 
             <button
               onClick={() => navigate("/login")}
-              className="px-7 py-3 bg-white text-black text-sm font-medium rounded-xl border border-border hover:bg-secondary hover:text-white transition-colors"
+              className="px-7 py-3 bg-white text-black text-sm font-medium rounded-xl border border-border hover:bg-primary transition-colors"
             >
               Sign In
             </button>
@@ -184,7 +184,6 @@ function Home() {
           {/* ✅ Contact Info */}
           <div className="flex flex-col sm:flex-row gap-2 text-xs text-muted">
             <span>Email: sindusayani@gmail.com</span>
-            <span>Phone: +91 9014985249</span>
           </div>
 
         </div>

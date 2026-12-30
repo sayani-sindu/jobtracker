@@ -5,6 +5,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.jobtrackpro.exception.ForbiddenException;
+import com.jobtrackpro.exception.ResourceNotFoundException;
+import com.jobtrackpro.exception.UnauthorizedException;
 import com.jobtrackpro.model.Job;
 import com.jobtrackpro.model.User;
 import com.jobtrackpro.repository.JobRepository;
@@ -21,9 +24,19 @@ public class JobServiceImpl implements JobService{
     private UserRepository userRepository;
 
     @Override
+    public Job getOwnedJob(Long jobId, Long userId) {
+        Job job = jobRepository.findById(jobId)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+        if (job.getUser() == null || !job.getUser().getId().equals(userId)) {
+            throw new ForbiddenException("You do not have access to this job");
+        }
+        return job;
+    }
+
+    @Override
     public Job createJob(Job job, Long userId) {
         
-       User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
+       User user = userRepository.findById(userId).orElseThrow(() -> new UnauthorizedException("User not found"));
 
        job.setUser(user);
 
@@ -33,11 +46,7 @@ public class JobServiceImpl implements JobService{
     @Override
     public void deleteJob(Long jobId, Long userId) {
         
-        Job job = jobRepository.findById(jobId).orElseThrow(() -> new RuntimeException("Job not found"));
-
-        if(!job.getUser().getId().equals(userId)){
-            throw new RuntimeException("Unauthorized Access");
-        }
+        Job job = getOwnedJob(jobId, userId);
 
         jobRepository.delete(job);
 
@@ -60,14 +69,11 @@ public class JobServiceImpl implements JobService{
     @Override
     public Job updateJob(Long jobId, Job updatedJob, Long userId) {
 
-        Job job = jobRepository.findById(jobId).orElseThrow(() -> new RuntimeException("Job not found"));
-
-        if(!job.getUser().getId().equals(userId)){
-            throw new RuntimeException("Unauthorized Access");
-        }
+        Job job = getOwnedJob(jobId, userId);
 
         job.setCompany(updatedJob.getCompany());
         job.setRole(updatedJob.getRole());
+        job.setLocation(updatedJob.getLocation());
         job.setStatus(updatedJob.getStatus());
         //job.setInterviewRounds(updatedJob.getInterviewRounds());
         job.setAppliedAt(updatedJob.getAppliedAt());    
